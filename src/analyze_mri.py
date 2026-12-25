@@ -6,7 +6,7 @@ project_folder = Path(__file__).resolve().parent.parent
 data_path = project_folder/"data"/"example4d.nii.gz"
 img=nib.load(str(data_path))
 brain = img.get_fdata()
-print("Brain shape:", (brain.shape)) 
+print("Brain shape:", (brain.shape)) #check print statement????
 
 volume = brain[:,:,:,0]
 nonzero_voxels = volume[volume>0]
@@ -26,6 +26,17 @@ print(volume.shape)
 print(((np.array2string(img.affine, formatter={'float_kind': lambda x:f'{x:.2e}'}))))
 print(nib.aff2axcodes(img.affine))
 
+# Normalize voxel intensities
+min_intensity = np.min(volume)
+max_intensity = np.max(volume)
+normalized_volume = (volume - min_intensity) / (max_intensity - min_intensity)
+
+print("Minimum intensity of normalized volume:", np.min(normalized_volume))
+print("Maximum intensity of normalized volume:", np.max(normalized_volume))
+print("Mean intensity of normalized volume:", round(np.mean(normalized_volume),3))
+print("Original shape:", volume.shape)
+print("Normalized shape:", normalized_volume.shape)
+
 plt.figure(figsize=(8,5))
 plt.hist(nonzero_voxels, bins=50)
 plt.xlabel("Voxel intensity")
@@ -42,24 +53,35 @@ plt.savefig(
 )
 plt.close()
 
-middle_slice = volume[:,:,12]
-#plt.imshow(middle_slice, cmap="gray")
-#plt.title("MRI - Slice 12")
-#plt.colorbar()
-#plt.show()
+
+middle_x = volume.shape[0]//2
+middle_y = volume.shape[1]//2
+middle_z = volume.shape[2]//2
 
 fig, axes = plt.subplots(1,3, figsize=(12,4))
-axes[0].imshow(volume[64,:,:], cmap="gray",
+axes[0].imshow(volume[middle_x,:,:], cmap="gray",
                aspect=2.0/2.2)
 axes[0].set_title("Sagittal")
-axes[1].imshow(volume[:,48,:], cmap="gray",
+axes[1].imshow(volume[:,middle_y,:], cmap="gray",
                aspect=2.0/2.2)
 axes[1].set_title("Coronal")
-axes[2].imshow(volume[:,:,12], cmap="gray",
+axes[2].imshow(volume[:,:,middle_z], cmap="gray",
                aspect=2.0/2.0)
 axes[2].set_title("Axial")
 plt.tight_layout()
 plt.savefig(figures_folder/"mri_orthogonal_views.png",
+            dpi=300,bbox_inches="tight")
+plt.close()
+
+fig, axes = plt.subplots(1,2, figsize=(10,5))
+axes[0].imshow(volume[:,:,middle_z], cmap="gray",
+               aspect=2.0/2.0)
+axes[0].set_title("Original MRI")
+axes[1].imshow(normalized_volume[:,:,middle_z], cmap="gray",
+               aspect=2.0/2.0)
+axes[1].set_title("Normalized MRI")
+plt.tight_layout()
+plt.savefig(figures_folder/"mri_normalization_comparison.png",
             dpi=300,bbox_inches="tight")
 plt.close()
 
