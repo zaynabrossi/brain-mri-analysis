@@ -2,6 +2,7 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.ndimage import gaussian_filter
 project_folder = Path(__file__).resolve().parent.parent
 data_path = project_folder/"data"/"example4d.nii.gz"
 img=nib.load(str(data_path))
@@ -36,6 +37,16 @@ print("Maximum intensity of normalized volume:", np.max(normalized_volume))
 print("Mean intensity of normalized volume:", round(np.mean(normalized_volume),3))
 print("Original shape:", volume.shape)
 print("Normalized shape:", normalized_volume.shape)
+
+# Apply Gaussian smoothing
+smoothed_volume_1 = gaussian_filter(normalized_volume, sigma=1)
+smoothed_volume_3 = gaussian_filter(normalized_volume, sigma=3)
+print("Smoothed volume shape 1:", smoothed_volume_1.shape)
+print("Smoothed volume shape 3:", smoothed_volume_3.shape)
+
+print("SD for normalized volume:", round(np.std(normalized_volume),4))
+print("SD for smoothed volume 1:", round(np.std(smoothed_volume_1),4))
+print("SD for smoothed volume 3:", round(np.std(smoothed_volume_3),4))
 
 plt.figure(figsize=(8,5))
 plt.hist(nonzero_voxels, bins=50)
@@ -85,3 +96,61 @@ plt.savefig(figures_folder/"mri_normalization_comparison.png",
             dpi=300,bbox_inches="tight")
 plt.close()
 
+# Compare Gaussian smoothing strengths
+fig, axes = plt.subplots(1,3, figsize=(12,4))
+axes[0].imshow(
+    normalized_volume[:,:,middle_z],
+    cmap="gray",
+    vmin=0,
+    vmax=1
+)
+axes[0].set_title("Normalized MRI")
+
+
+axes[1].imshow(
+    smoothed_volume_1[:,:,middle_z],
+    cmap="gray",
+    vmin=0,
+    vmax=1
+)
+axes[1].set_title("Gaussian smoothing @ sigma = 1")
+
+
+axes[2].imshow(
+    smoothed_volume_3[:,:,middle_z],
+    cmap="gray",
+    vmin=0,
+    vmax=1
+)
+axes[2].set_title("Gaussian smoothing @ sigma = 3")
+plt.tight_layout()
+plt.savefig(figures_folder/"gaussian_smoothing_comparison.png",
+            dpi=300,bbox_inches="tight")
+plt.close()
+
+# Create and apply foreground intensity mask
+foreground_mask = normalized_volume > 0
+foreground_voxels = normalized_volume[foreground_mask]
+print("Foreground voxel count:", foreground_voxels.size)
+print("Mean foreground intensity:", round(np.mean(foreground_voxels),4))
+
+fig, axes = plt.subplots(1,2, figsize=(10,5))
+axes[0].imshow(
+    normalized_volume[:,:,middle_z],
+    cmap="gray",
+    vmin=0,
+    vmax=1
+)
+axes[0].set_title("Normalized MRI")
+
+axes[1].imshow(
+    foreground_mask[:,:,middle_z],
+    cmap="gray",
+    vmin=0,
+    vmax=1
+)
+axes[1].set_title("Boolean foreground mask")
+plt.tight_layout()
+plt.savefig(figures_folder/"foreground_mask_comparison.png",
+            dpi=300,bbox_inches="tight")
+plt.show()
