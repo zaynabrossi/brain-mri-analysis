@@ -33,7 +33,7 @@ i used the **unsmoothed** normalized volume for all three masks so i could isola
 - **Dimensions.** the file contains two 3D volumes. the script selects the first, with 128 × 96 × 24 voxels. spatial spacing is approximately 2 × 2 × 2.2 mm. only the first three header spacings enter the volume calculation.
 - **Orientation.** NiBabel [reorders or flips voxel axes](https://nipy.org/nibabel/image_orientation.html) from LAS to the closest RAS orientation. the plotted axial view has anterior at the top and the subject’s right on the right side of the screen. the slice planes are approximate because the acquisition grid is tilted. no resampling is performed. the short extent along the third axis explains the narrow side views.
 - **Intensity.** min-max normalization maps the sampled range of 0–1,162 to 0–1. the original and normalized panels retain the same relative contrast. Matplotlib automatically scales each panel to its own range, which explains why the two slices look alike.
-- **Foreground.** in this example the minimum is zero. a mask of normalized intensities above zero therefore identifies the original positive voxels.tThe foreground mean is 0.3821 and its median is 0.4045.
+- **Foreground.** in this example the minimum is zero. a mask of normalized intensities above zero therefore identifies the original positive voxels.the foreground mean is 0.3821 and its median is 0.4045.
 
 [Three views](figures/mri_orthogonal_views.png) · [Original intensity histogram](figures/mri_intensity_histogram.png) · [Normalization](figures/mri_normalization_comparison.png) · [Foreground mask](figures/foreground_mask_comparison.png)
 
