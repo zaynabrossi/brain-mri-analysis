@@ -1,4 +1,0 @@
-mask_label,voxel_count,retention_percentage,volume_mm3,volume_ml
-Original foreground,114862,100.0,1010785.18,1010.79
-Threshold > 0.2,100448,87.45,883942.04,883.94
-Threshold > 0.4,59887,52.14,527005.38,527.01
